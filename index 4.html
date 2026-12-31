@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мировое время</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f3f1fb;--card:#fff;--text:#17152b;--mute:#68658a;--accent:#7047e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0b17;--card:#19182b;--text:#fff;--mute:#9391ae;--accent:#a68cff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,sans-serif}
+main{max-width:520px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+h1{margin:0 0 4px;font-size:28px}
+p{margin:0 0 20px;color:var(--mute)}
+article{display:grid;grid-template-columns:1fr auto;background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.time{grid-column:1/-1;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+small{grid-column:1/-1;color:var(--mute)}
+.ny{color:var(--accent);margin-top:6px}
+.del{background:none;border:0;color:var(--mute);font-size:22px}
+select{width:100%;padding:15px;border-radius:13px;border:0;background:var(--accent);color:#fff;font-size:16px}
+.face{grid-column:1/-1;width:170px;height:170px;margin:10px auto}
+.face circle{fill:none;stroke:var(--mute);stroke-width:2}
+.face text{fill:var(--text);font-size:9px;text-anchor:middle}
+.face line{stroke:var(--text);stroke-linecap:round}
+.face .sec{stroke:var(--accent)}
+.row{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;color:var(--text);background:var(--card);border:0;border-radius:12px;padding:10px}
+.row button{flex:1}
+.on{background:var(--accent);color:#fff}
+#cal{background:var(--card);border-radius:18px;padding:12px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.grid button{padding:9px 0}
+.grid button.on{background:var(--accent)}
+.today{outline:2px solid var(--accent)}
+#info{margin:10px 0 0;text-align:center}
+.info2{grid-column:1/-1;margin-top:4px}
+input,.sel{font:inherit;padding:10px;border-radius:12px;border:0;background:var(--card);color:var(--text);min-width:0;flex:1}
+input[type=range]{width:100%;accent-color:var(--accent);padding:0}
+.ev{position:relative}.ev::after{content:"•";position:absolute;right:4px;top:0;color:#ff5a7a}
+#events div{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+:root{color-scheme:dark;--bg:#080912;--card:#141725;--text:#f4f3ff;--mute:#999bb5;--accent:#9270ff}
+article{padding:18px;border-radius:20px;border:1px solid #25283b;background:linear-gradient(145deg,#191d30,#111421)}article b{font-size:19px}
+.time{font-size:48px;text-align:left}
+.badge{color:#4cc35a;background:#22351f;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tools{display:flex;gap:8px;align-items:center}
+.face{width:240px;height:240px}
+.face text{font-size:13px;fill:#fff}
+.face .h,.face .m{stroke:#f5f5f5}
+.face .sec,.face .dot{stroke:#ffad33}
+.face .dot{fill:#ffad33;stroke:#f5f5f5;stroke-width:1.5}
+button,.row button,.row button.on,select,select.sel,#add{background:#20243a;color:#f5f3ff;font-weight:650;border:1px solid #303550}
+.row button{opacity:.72}.row button.on,#cal .row button{opacity:1;background:var(--accent);color:white;border-color:transparent}
+.del{background:none;color:var(--mute)}
+#cal{background:linear-gradient(145deg,#15192a,#0f1220);border:1px solid #252a40;padding:16px;border-radius:22px}
+.grid{gap:5px}.grid small{margin:4px 0;font-weight:700;grid-column:auto}
+.grid i,.grid button{background:#20243a;color:#fff;border-radius:11px;aspect-ratio:1;padding:0;font-size:18px;font-weight:500;border:1px solid #292f49}
+.grid button.on{background:var(--accent)}
+.mh{display:flex;gap:8px;align-items:center;margin:14px 0}
+.mh h2{flex:1;margin:0;font-size:24px;text-transform:capitalize}
+.mh button{width:36px;height:36px;padding:0;border-radius:50%}
+#big{font-size:26px;font-weight:700;margin:8px 0}
+.wide{width:100%;margin-top:10px}
+body.v-calendar main>:not(#cal){display:none}body.v-time #cal{display:none}
+
+/* Обновлённый интерфейс */
+body{background:radial-gradient(ellipse at 50% -15%,#282044 0%,#101322 38%,#080912 76%);min-height:100vh}
+main{padding-top:calc(22px + env(safe-area-inset-top))}
+.top>b{letter-spacing:2.5px;font-size:12px;color:#c4b8ff}
+h1{font-size:30px;letter-spacing:-.8px}
+p{color:#a6a8c2}
+.badge{background:#20372f;color:#7ce6b0}
+#earth-panel{margin:18px 0 22px;padding:15px 14px 12px;border:1px solid #292d48;border-radius:24px;background:linear-gradient(155deg,rgba(29,33,56,.96),rgba(14,17,29,.98));box-shadow:0 18px 55px #0006;overflow:hidden}
+.earth-head{display:flex;justify-content:space-between;align-items:center}
+.earth-head b{font-size:12px;letter-spacing:1.7px;color:#d9d2ff}
+.earth-head small{display:block;color:#9da1bd;margin-top:4px}
+.earth-live{font-size:10px;letter-spacing:1px;color:#7ce6b0;background:#1a3b34;padding:6px 9px;border-radius:20px}
+#earth-stage{height:260px;position:relative;display:flex;align-items:center;justify-content:center}
+#earth{position:absolute;inset:0}
+#earth canvas{width:100%;height:100%;display:block}
+#earth-loading{position:absolute;z-index:2;color:#b9b4d7;font-size:13px}
+.earth-foot{display:flex;justify-content:space-between;color:#aeb1c9;font-size:11px;padding:0 4px 10px}
+.earth-controls{display:flex;gap:8px}
+.earth-controls button{flex:1;background:#242943;color:#dedaff;border:1px solid #343b5c;font-size:12px;padding:10px}
+#cal{margin-top:20px}
+.mh h2{color:#f4f0ff}
+#big{color:#e8e2ff}
+input,.sel{background:#20243a;color:#fff;border:1px solid #303550}
+#add{width:100%;margin-top:8px;background:#28213f;color:#fff}
+article .time{letter-spacing:-1.5px}
+article .ny{color:#d9b778}
+@media(max-width:380px){#earth-stage{height:225px}.earth-foot{font-size:10px}}
+
+</style>
+</head>
+<body>
+<main>
+<div class="top"><b>WORLD CLOCK</b><span class="badge">LIVE</span></div>
+<h1>Мировое время</h1>
+<p>Время планеты в реальном времени</p>
+<section id="earth-panel" aria-label="Земной шар и граница дня и ночи">
+  <div class="earth-head"><div><b>ЗЕМЛЯ СЕЙЧАС</b><small>День и ночь в реальном времени</small></div><span class="earth-live">● LIVE</span></div>
+  <div id="earth-stage"><div id="earth-loading">Загружаем Землю…</div><div id="earth"></div></div>
+  <div class="earth-foot"><span>☀️ Освещённая сторона</span><span>🌙 Ночная сторона</span></div>
+  <div class="earth-controls"><button id="earth-pause">Пауза вращения</button><button id="earth-reset">Сбросить вид</button></div>
+</section>
+<div class="row"><button id="bd">Цифровые</button><button id="ba">Кварцевые</button></div>
+<div class="row"><select class="sel" id="theme" aria-label="Тема"><option value="#7047e0">Фиолетовая</option><option value="#0a7d5a">Изумрудная</option><option value="#c2366b">Розовая</option><option value="#1769c2">Синяя</option></select><select class="sel" id="dial" aria-label="Циферблат"><option value="arabic">Арабские цифры</option><option value="roman">Римские цифры</option><option value="dots">Точки</option></select></div>
+<label id="slabel" for="slide">Сейчас</label><input type="range" id="slide" min="-24" max="48" value="0">
+<div id="list"></div>
+<select id="add" aria-label="Добавить город"></select>
+<section id="cal"><div class="top"><b>WORLD CALENDAR</b><span class="badge" id="year"></span></div>
+<div class="mh"><h2 id="title"></h2><button id="prev" aria-label="Назад">‹</button><button id="next" aria-label="Вперёд">›</button></div>
+<div class="grid" id="grid"></div>
+<hr style="border-color:#222;margin:18px 0"><b>Выбранная дата</b><div id="big"></div><small id="info"></small>
+<button class="wide" id="open">＋ Добавить событие</button>
+<div id="form" hidden><div class="row" style="margin-top:10px"><input id="ename" placeholder="Название события" aria-label="Название события"></div><div class="row"><input type="date" id="edate" aria-label="Дата события"><button id="eadd">Сохранить</button></div></div>
+<div id="events"></div></section>
+<p></p><div class="row"><button id="boom">🎆 Проверить салют</button></div><canvas id="fx"></canvas>
+</main>
+<script type="module" src="globe.js"></script>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = id => document.getElementById(id);
+const NAMES = {"Europe/Kaliningrad":"Калининград","Europe/Moscow":"Москва","Asia/Yekaterinburg":"Екатеринбург","Asia/Novosibirsk":"Новосибирск","Asia/Vladivostok":"Владивосток","Asia/Anadyr":"Анадырь, Лаврентия","America/Nome":"Ном, Аляска","America/New_York":"Нью-Йорк","America/Los_Angeles":"Лос-Анджелес","Europe/London":"Лондон","Europe/Paris":"Париж","Asia/Dubai":"Дубай","Asia/Shanghai":"Пекин","Asia/Tokyo":"Токио","Australia/Sydney":"Сидней","Pacific/Auckland":"Окленд"};
+const FLAGS = {"Europe/Kaliningrad":"🇷🇺","Europe/Moscow":"🇷🇺","Asia/Yekaterinburg":"🇷🇺","Asia/Novosibirsk":"🇷🇺","Asia/Vladivostok":"🇷🇺","Asia/Anadyr":"🇷🇺","America/Nome":"🇺🇸","America/New_York":"🇺🇸","America/Los_Angeles":"🇺🇸","Europe/London":"🇬🇧","Europe/Paris":"🇫🇷","Asia/Dubai":"🇦🇪","Asia/Shanghai":"🇨🇳","Asia/Tokyo":"🇯🇵","Australia/Sydney":"🇦🇺","Pacific/Auckland":"🇳🇿"};
+const ZONES = [...new Set([...Object.keys(NAMES), ...(Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [])])];
+const nameOf = z => NAMES[z] || z.split("/").pop().replace(/_/g, " ");
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let clocks = load("clocks", []), type = load("type", "digital");
+let shiftH = 0, events = load("events", []), dial = load("dial", "arabic"), theme = load("theme", "#7047e0");
+const temps = {}, fired = new Set();
+
+function face() {
+  let n = "";
+  for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; const x = 50 + 39 * Math.sin(a), y = 50 - 39 * Math.cos(a);
+    const t = dial === "roman" ? ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][i - 1] : i;
+    n += dial === "dots" ? `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 2.5}" style="fill:var(--text);stroke:none"/>` : `<text x="${x}" y="${y + 3}">${t}</text>`; }
+  return `<svg class="face" viewBox="0 0 100 100">${n}<line class="h" x1="50" y1="50" x2="50" y2="24" stroke-width="4"/><line class="m" x1="50" y1="50" x2="50" y2="12" stroke-width="3.2"/><line class="sec" x1="50" y1="58" x2="50" y2="6" stroke-width="1.3"/><circle class="dot" cx="50" cy="50" r="3"/></svg>`;
+}
+
+function render() {
+  $("bd").className = type === "digital" ? "on" : "";
+  $("ba").className = type === "analog" ? "on" : "";
+  $("list").innerHTML = "";
+  clocks.forEach((c, i) => {
+    const card = document.createElement("article");
+    card.innerHTML = `<b></b><span class="tools"><span class="badge">LIVE</span><button class="del" aria-label="Удалить">×</button></span>${type === "analog" ? face() : '<div class="time"></div>'}<small class="date"></small><small class="info2"></small><small class="ny"></small>`;
+    card.querySelector("b").textContent = (FLAGS[c.zone] || "🌍") + " " + c.name + (c.here ? " 📍" : "");
+    card.querySelector(".del").onclick = () => { clocks.splice(i, 1); put("clocks", clocks); render(); };
+    $("list").append(card);
+    weather(c);
+  });
+  $("add").innerHTML = "<option value=''>＋ Добавить город</option>" +
+    ZONES.filter(z => !clocks.some(c => c.zone === z)).map(z => `<option value="${z}">${nameOf(z)}</option>`).join("");
+  tick();
+}
+
+function parts(zone, now) {
+  const o = {};
+  new Intl.DateTimeFormat("en-US", {timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"})
+    .formatToParts(now).forEach(p => o[p.type] = +p.value);
+  return o;
+}
+
+function tick() {
+  const real = new Date(), now = new Date(real.getTime() + shiftH * 3600000);
+  [...$("list").children].forEach((card, i) => {
+    const zone = clocks[i].zone, p = parts(zone, now);
+    if (type === "analog") {
+      const turn = (cls, deg) => card.querySelector(cls).setAttribute("transform", `rotate(${deg} 50 50)`);
+      turn(".h", (p.hour % 12) * 30 + p.minute / 2);
+      turn(".m", p.minute * 6 + p.second / 10);
+      turn(".sec", p.second * 6);
+    } else card.querySelector(".time").textContent = now.toLocaleTimeString("ru-RU", {timeZone: zone});
+    const f = o => now.toLocaleDateString("ru-RU", {timeZone: zone, ...o});
+    card.querySelector(".date").textContent = `${f({day: "numeric", month: "long"})}, ${f({weekday: "long"})}`;
+    let ny = "🎉 С Новым годом!";
+    if (p.month !== 1 || p.day !== 1) {
+      const left = Math.floor((Date.UTC(p.year + 1, 0, 1) - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)) / 1000);
+      const d = Math.floor(left / 86400);
+      ny = `🎄 До Нового года: ${d ? d + " дн " : ""}${Math.floor(left % 86400 / 3600)} ч ${Math.floor(left % 3600 / 60)} мин ${left % 60} с`;
+    }
+    card.querySelector(".ny").textContent = ny;
+    const isDay = p.hour >= 7 && p.hour < 20;
+    const mins = z => { const q = parts(z, now); return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute) / 60000; };
+    const diff = mins(zone) - mins(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const h = Math.abs(diff) / 60;
+    card.querySelectorAll(".badge").forEach(b => b.style.visibility = shiftH ? "hidden" : "visible");
+    const rel = diff ? `на ${h} ч ${diff > 0 ? "впереди" : "позади"}` : "как у вас";
+    const t = temps[zone + clocks[i].name];
+    card.querySelector(".info2").textContent = `${isDay ? "☀️" : "🌙"} ${rel}${t ? " · сейчас " + t : ""}`;
+    const r = parts(zone, real);
+    if (r.month === 1 && r.day === 1 && r.hour === 0 && r.minute === 0 && !fired.has(zone)) { fired.add(zone); salute(); }
+  });
+}
+
+function addHere(name, lat, lon) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  clocks = clocks.filter(c => !c.here && c.zone !== zone);
+  clocks.unshift({zone, name: name || nameOf(zone), here: true, lat, lon});
+  put("clocks", clocks); render();
+}
+function locate() {
+  if (!navigator.geolocation) return addHere();
+  navigator.geolocation.getCurrentPosition(async pos => {
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=ru`);
+      const d = await r.json();
+      addHere(d.city || d.locality, pos.coords.latitude, pos.coords.longitude);
+    } catch { addHere(null, pos.coords.latitude, pos.coords.longitude); }
+  }, () => addHere());
+}
+
+const today = new Date();
+let view = new Date(today.getFullYear(), today.getMonth(), 1), picked = today;
+function calendar() {
+  const y = view.getFullYear(), m = view.getMonth();
+  $("title").textContent = view.toLocaleDateString("ru-RU", {month: "long"}) + " " + y;
+  $("year").textContent = y;
+  $("grid").innerHTML = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d => `<small>${d}</small>`).join("") + "<i></i>".repeat((view.getDay() + 6) % 7);
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const date = new Date(y, m, d), b = document.createElement("button");
+    b.textContent = d;
+    if (date.toDateString() === today.toDateString()) b.className = "today";
+    if (picked && date.toDateString() === picked.toDateString()) b.className = "on";
+    const ev = events.filter(e => +e.date.slice(5, 7) === m + 1 && +e.date.slice(8) === d);
+    if (ev.length) b.classList.add("ev");
+    b.onclick = () => { picked = date; $("edate").value = iso(date); calendar(); };
+    $("grid").append(b);
+  }
+  info();
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function info() {
+  const d = picked, key = iso(d).slice(5);
+  $("big").textContent = `${d.toLocaleDateString("ru-RU", {day: "numeric", month: "long"})}, ${d.toLocaleDateString("ru-RU", {weekday: "long"})}`;
+  const list = events.filter(e => e.date.slice(5) === key).map(e => e.name);
+  if (key === "01-01") list.unshift("Новый год · Россия");
+  const n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+  list.push(n === 0 ? "Сегодня" : n > 0 ? "Дней впереди: " + n : "Дней назад: " + -n);
+  $("info").textContent = list.join(" · ");
+}
+const shift = k => { view = new Date(view.getFullYear(), view.getMonth() + k, 1); calendar(); };
+$("prev").onclick = () => shift(-1);
+$("next").onclick = () => shift(1);
+$("title").onclick = () => { view = new Date(today.getFullYear(), today.getMonth(), 1); picked = today; calendar(); };
+$("open").onclick = () => { $("form").hidden = !$("form").hidden; $("edate").value = iso(picked); };
+["digital", "analog"].forEach((t, i) => $(i ? "ba" : "bd").onclick = () => { type = t; put("type", t); render(); });
+$("add").onchange = () => { const z = $("add").value; if (z) { clocks.push({zone: z, name: nameOf(z)}); put("clocks", clocks); render(); } };
+async function weather(c) {
+  const key = c.zone + c.name;
+  if (key in temps) return;
+  temps[key] = "";
+  try {
+    let {lat, lon} = c;
+    if (lat == null) {
+      const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(c.zone.split("/").pop().replace(/_/g, " "))}`)).json();
+      lat = g.results[0].latitude; lon = g.results[0].longitude;
+    }
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`)).json();
+    temps[key] = Math.round(w.current.temperature_2m) + "°C";
+  } catch { delete temps[key]; }
+}
+function showEvents() {
+  const t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  $("events").innerHTML = "";
+  events.map((e, i) => {
+    const m = +e.date.slice(5, 7) - 1, d = +e.date.slice(8);
+    let next = Date.UTC(today.getFullYear(), m, d);
+    if (next < t0) next = Date.UTC(today.getFullYear() + 1, m, d);
+    return {e, i, left: Math.round((next - t0) / 86400000)};
+  }).sort((a, b) => a.left - b.left).forEach(({e, i, left}) => {
+    const row = document.createElement("div"), text = document.createElement("span"), del = document.createElement("button");
+    text.textContent = `${e.name}: ${left ? "дней осталось " + left : "сегодня! 🎉"}`;
+    del.textContent = "×";
+    del.onclick = () => { events.splice(i, 1); put("events", events); showEvents(); calendar(); };
+    row.append(text, del); $("events").append(row);
+  });
+}
+$("eadd").onclick = () => {
+  const name = $("ename").value.trim(), date = $("edate").value;
+  if (!name || !date) { $("info").textContent = "Введите название и дату"; return; }
+  events.push({name, date}); put("events", events); $("ename").value = ""; showEvents(); calendar();
+};
+function salute() {
+  const c = $("fx"), x = c.getContext("2d");
+  if (c.style.display === "block") return;
+  c.style.display = "block"; c.width = innerWidth; c.height = innerHeight;
+  const snow = Array.from({length: 80}, () => ({x: Math.random() * c.width, y: Math.random() * c.height, v: 1 + Math.random()}));
+  let sparks = [], f = 0;
+  (function frame() {
+    x.clearRect(0, 0, c.width, c.height);
+    if (f % 25 === 0) {
+      const px = Math.random() * c.width, py = Math.random() * c.height / 2, hue = Math.random() * 360;
+      for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 3; sparks.push({x: px, y: py, dx: Math.cos(a) * v, dy: Math.sin(a) * v, life: 50, hue}); }
+    }
+    sparks = sparks.filter(p => p.life-- > 0);
+    sparks.forEach(p => { p.x += p.dx; p.y += p.dy; p.dy += .04; x.fillStyle = `hsl(${p.hue} 90% 60%)`; x.fillRect(p.x, p.y, 3, 3); });
+    x.fillStyle = "#cfe3ff";
+    snow.forEach(p => { p.y = (p.y + p.v) % c.height; x.fillRect(p.x, p.y, 3, 3); });
+    if (++f < 600) requestAnimationFrame(frame); else c.style.display = "none";
+  })();
+}
+$("boom").onclick = salute;
+$("slide").oninput = () => {
+  shiftH = +$("slide").value;
+  $("slabel").textContent = shiftH ? `Сдвиг: ${shiftH > 0 ? "+" : ""}${shiftH} ч` : "Сейчас";
+  tick();
+};
+const paint = () => document.documentElement.style.setProperty("--accent", theme);
+$("theme").value = theme; $("dial").value = dial;
+$("theme").onchange = () => { theme = $("theme").value; put("theme", theme); paint(); };
+$("dial").onchange = () => { dial = $("dial").value; put("dial", dial); render(); };
+const mode = new URLSearchParams(location.search).get("view");
+if (mode === "time" || mode === "calendar") document.body.className = "v-" + mode;
+paint(); render(); calendar(); showEvents(); locate();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
